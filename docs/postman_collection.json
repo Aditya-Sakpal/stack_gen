@@ -1,0 +1,520 @@
+{
+	"info": {
+		"_postman_id": "multi-agent-query-router",
+		"name": "Multi-Agent Query Router",
+		"description": "AI-powered multi-agent orchestration system that routes queries to GitHub and Linear agents.\n\nBase URL: http://localhost:<port>\n\n## Query Flow\n1. Send a query to POST /query\n2. If status = \"clarification_needed\", re-send with clarification_response\n3. If status = \"success\", the response contains real API data\n4. If status = \"rejected\", the query was out of scope\n\n## Note\nReplace <github-username>, <linear-username>, and <repo-name> placeholders with actual usernames configured in your .env file.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:<port>",
+			"type": "string"
+		},
+		{
+			"key": "github_user1",
+			"value": "<github-username-1>",
+			"type": "string"
+		},
+		{
+			"key": "github_user2",
+			"value": "<github-username-2>",
+			"type": "string"
+		},
+		{
+			"key": "linear_user1",
+			"value": "<linear-username-1>",
+			"type": "string"
+		},
+		{
+			"key": "linear_user2",
+			"value": "<linear-username-2>",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "System",
+			"description": "System health and status endpoints",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/health",
+							"host": ["{{base_url}}"],
+							"path": ["health"]
+						},
+						"description": "Returns the health status of the service. Use this to verify the API is running."
+					},
+					"response": [
+						{
+							"name": "Healthy",
+							"status": "OK",
+							"code": 200,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n  \"status\": \"ok\"\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "GitHub Queries",
+			"description": "Queries routed to the GitHub agent. Replace {{github_user1}} and {{github_user2}} variables with your actual GitHub usernames.",
+			"item": [
+				{
+					"name": "List User Repositories",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show me {{github_user1}}'s repositories on GitHub\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/query",
+							"host": ["{{base_url}}"],
+							"path": ["query"]
+						},
+						"description": "Fetches all repositories for a specific GitHub user.\n\nExpected: status=success, response lists repos with name, language, stars."
+					},
+					"response": [
+						{
+							"name": "Success — Repos Listed",
+							"status": "OK",
+							"code": 200,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n  \"status\": \"success\",\n  \"response\": \"Found 86 repositories:\\n\\n- **my-app** (Python, 0 stars) — No description\\n- **utils** (TypeScript, 0 stars) — No description\",\n  \"clarification_question\": null,\n  \"error\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "List User Repositories (User 2)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show me {{github_user2}}'s repositories on GitHub\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/query",
+							"host": ["{{base_url}}"],
+							"path": ["query"]
+						},
+						"description": "Fetches all repositories for GitHub user 2."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Open Pull Requests",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show open pull requests for {{github_user1}} in the <repo-name> repo\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/query",
+							"host": ["{{base_url}}"],
+							"path": ["query"]
+						},
+						"description": "Fetches open pull requests for a specific repo.\n\nExpected: status=success with PR list, or 'No pull requests found.'"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Repo Issues",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show open issues in {{github_user1}}'s <repo-name> repository\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/query",
+							"host": ["{{base_url}}"],
+							"path": ["query"]
+						},
+						"description": "Fetches issues for a specific repo.\n\nExpected: status=success with issue list."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Starred Repos",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show starred repos for {{github_user1}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/query",
+							"host": ["{{base_url}}"],
+							"path": ["query"]
+						},
+						"description": "Fetches repositories starred by the user.\n\nExpected: status=success with starred repo list."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Linear Queries",
+			"description": "Queries routed to the Linear agent. Replace {{linear_user1}} and {{linear_user2}} variables with your actual Linear usernames.",
+			"item": [
+				{
+					"name": "Get Linear Issues",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show issues for {{linear_user1}} on Linear\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/query",
+							"host": ["{{base_url}}"],
+							"path": ["query"]
+						},
+						"description": "Fetches Linear issues for a specific user.\n\nExpected: status=success with issue titles, states, and assignees."
+					},
+					"response": [
+						{
+							"name": "Success — Issues Listed",
+							"status": "OK",
+							"code": 200,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n  \"status\": \"success\",\n  \"response\": \"Found 4 issues:\\n\\n- Connect your tools [Todo] — Assigned to: Unassigned\\n- Set up your teams [Todo] — Assigned to: Unassigned\\n- Get familiar with Linear [Todo] — Assigned to: Unassigned\\n- Import your data [Todo] — Assigned to: Unassigned\",\n  \"clarification_question\": null,\n  \"error\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Linear Issues (User 2)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show issues for {{linear_user2}} on Linear\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/query",
+							"host": ["{{base_url}}"],
+							"path": ["query"]
+						},
+						"description": "Fetches Linear issues for user 2."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Linear Projects",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show projects for {{linear_user1}} on Linear\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/query",
+							"host": ["{{base_url}}"],
+							"path": ["query"]
+						},
+						"description": "Fetches Linear projects for a specific user."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Linear Teams",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"What teams does {{linear_user2}} have in Linear?\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/query",
+							"host": ["{{base_url}}"],
+							"path": ["query"]
+						},
+						"description": "Fetches teams in the user's Linear workspace."
+					},
+					"response": [
+						{
+							"name": "Success — Teams Listed",
+							"status": "OK",
+							"code": 200,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n  \"status\": \"success\",\n  \"response\": \"Found 1 teams:\\n\\n- **MyTeam** (key: MT)\",\n  \"clarification_question\": null,\n  \"error\": null\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Clarification Flow",
+			"description": "Demonstrates the clarification loop when the query is ambiguous",
+			"item": [
+				{
+					"name": "Step 1 — Ambiguous Query",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show me open pull requests\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/query",
+							"host": ["{{base_url}}"],
+							"path": ["query"]
+						},
+						"description": "Sends a query without specifying a user or repo.\n\nExpected: status=clarification_needed with a question asking which user."
+					},
+					"response": [
+						{
+							"name": "Clarification Needed",
+							"status": "OK",
+							"code": 200,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n  \"status\": \"clarification_needed\",\n  \"response\": null,\n  \"clarification_question\": \"Could you please specify which user's pull requests you'd like to see? Also, which repository are you referring to?\",\n  \"error\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "Step 2 — Resolve Clarification",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show me open pull requests\",\n  \"clarification_response\": \"{{github_user1}}, repo <repo-name>\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/query",
+							"host": ["{{base_url}}"],
+							"path": ["query"]
+						},
+						"description": "Re-sends the original query with the clarification_response field filled in.\n\nExpected: status=success with PR data."
+					},
+					"response": [
+						{
+							"name": "Clarification Resolved",
+							"status": "OK",
+							"code": 200,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n  \"status\": \"success\",\n  \"response\": \"No pull requests found.\",\n  \"clarification_question\": null,\n  \"error\": null\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Out-of-Scope Queries",
+			"description": "Queries that are unrelated to GitHub or Linear — should be rejected",
+			"item": [
+				{
+					"name": "Weather Query (rejected)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"What's the weather today?\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/query",
+							"host": ["{{base_url}}"],
+							"path": ["query"]
+						},
+						"description": "Out-of-scope query. Expected: status=rejected, response='I cannot answer this question.'"
+					},
+					"response": [
+						{
+							"name": "Rejected",
+							"status": "OK",
+							"code": 200,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n  \"status\": \"rejected\",\n  \"response\": \"I cannot answer this question.\",\n  \"clarification_question\": null,\n  \"error\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "General Knowledge Query (rejected)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Who is the president of the United States?\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/query",
+							"host": ["{{base_url}}"],
+							"path": ["query"]
+						},
+						"description": "General knowledge query — not GitHub or Linear. Expected: rejected."
+					},
+					"response": [
+						{
+							"name": "Rejected",
+							"status": "OK",
+							"code": 200,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n  \"status\": \"rejected\",\n  \"response\": \"I cannot answer this question.\",\n  \"clarification_question\": null,\n  \"error\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "Non-Integrated Tool Query (rejected)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show me my Jira tickets\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/query",
+							"host": ["{{base_url}}"],
+							"path": ["query"]
+						},
+						"description": "Jira is not an integrated tool. Expected: rejected."
+					},
+					"response": [
+						{
+							"name": "Rejected",
+							"status": "OK",
+							"code": 200,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n  \"status\": \"rejected\",\n  \"response\": \"I cannot answer this question.\",\n  \"clarification_question\": null,\n  \"error\": null\n}"
+						}
+					]
+				}
+			]
+		}
+	]
+}
